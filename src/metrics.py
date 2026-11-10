@@ -116,3 +116,4 @@ def customer_segment_impact(df):
     seg['delayed_sales_exposure'] = seg['total_sales'] * (seg['delayed_orders'] / seg['total_orders'])
 
     return seg
+

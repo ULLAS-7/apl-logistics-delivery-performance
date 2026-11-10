@@ -228,3 +228,4 @@ This project transitions APL Logistics from reactive firefighting to proactive, 
 3. Pedregosa, F., et al. (2011). Scikit-learn: Machine Learning in Python. *Journal of Machine Learning Research*, 12, 2825-2830.
 4. DataCo Global Supply Chain Dataset, Research Data Repository (2024).
 5. Mentzer, J. T., et al. (2001). Defining Supply Chain Management. *Journal of Business Logistics*, 22(2), 1-25.
+

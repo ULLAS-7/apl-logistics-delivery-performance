@@ -63,3 +63,4 @@ def predict_delay_risk(input_dict, pipeline=None):
         'prediction': pred_class,
         'risk_level': risk_level
     }
+

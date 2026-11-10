@@ -68,3 +68,4 @@ def load_and_preprocess_data(filepath=None):
         df['Customer Segment'] = df['Customer Segment'].astype(str).str.strip()
 
     return df
+
