@@ -11,10 +11,11 @@ def load_and_preprocess_data(filepath=None):
     """
     Load and clean supply chain dataset.
     Computes Delivery Delay Gap and Delivery Classification.
+    Automatically retrieves dataset if missing.
     """
     if filepath is None:
-        # Search common paths
         potential_paths = [
+            os.path.join(os.path.dirname(__file__), '..', 'data', 'project1_dataset.csv'),
             os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'project1_dataset.csv'),
             os.path.join('data', 'project1_dataset.csv'),
             'project1_dataset.csv'
@@ -25,7 +26,16 @@ def load_and_preprocess_data(filepath=None):
                 break
     
     if filepath is None or not os.path.exists(filepath):
-        raise FileNotFoundError(f"Could not locate project1_dataset.csv at {filepath}")
+        target_dir = os.path.join(os.path.dirname(__file__), '..', 'data')
+        os.makedirs(target_dir, exist_ok=True)
+        download_target = os.path.join(target_dir, 'project1_dataset.csv')
+        url = 'https://drive.google.com/uc?id=1RyHvfQcwuT-mIA_UVRJtNnPIpN07oKZ-'
+        try:
+            import gdown
+            gdown.download(url, download_target, quiet=False)
+            filepath = download_target
+        except Exception as e:
+            raise FileNotFoundError(f"Could not locate or download project1_dataset.csv: {e}")
 
     try:
         df = pd.read_csv(filepath, encoding='utf-8')
@@ -39,16 +49,13 @@ def load_and_preprocess_data(filepath=None):
         df['Customer Zipcode'] = df['Customer Zipcode'].fillna(0).astype(int)
 
     # 2. Shipping Duration Validation
-    # Filter negative or absurd duration if present
     df = df[df['Days for shipping (real)'] >= 0].copy()
     df = df[df['Days for shipment (scheduled)'] >= 0].copy()
 
     # 3. Delivery Gap Calculation
-    # Delay Gap = Days for shipping (real) - Days for shipment (scheduled)
     df['Delivery_Delay_Gap'] = df['Days for shipping (real)'] - df['Days for shipment (scheduled)']
 
     # 4. Delivery Classification
-    # On-time, Delayed, Early
     conditions = [
         df['Delivery_Delay_Gap'] > 0,
         df['Delivery_Delay_Gap'] == 0,
@@ -68,4 +75,3 @@ def load_and_preprocess_data(filepath=None):
         df['Customer Segment'] = df['Customer Segment'].astype(str).str.strip()
 
     return df
-
