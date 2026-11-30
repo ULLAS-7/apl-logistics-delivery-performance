@@ -2,6 +2,7 @@
 APL Logistics | Global Fleet Telemetry & Delay Risk Platform
 Enterprise Dispatch & Supply Chain Diagnostic Platform
 Developed for Unified Mentor Data Science Internship
+Includes Dynamic Light & Dark Theme Modes and Responsive Collision-Free Layouts.
 """
 
 import streamlit as st
@@ -23,7 +24,7 @@ from src.visualizations import (
     plot_regional_heatmap,
     plot_geographic_scatter,
     plot_customer_segment_exposure,
-    MARITIME_COLORS
+    get_theme_colors
 )
 from src.models import load_trained_model, load_benchmark_results, predict_delay_risk
 
@@ -35,146 +36,191 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Custom Typography & Human Graphic Designer CSS
-st.markdown("""
+# ----------------- SIDEBAR CONTROLS & THEME TOGGLE -----------------
+st.sidebar.markdown("### OPERATIONAL PARAMETERS")
+theme_choice = st.sidebar.radio(
+    "Interface Theme",
+    ["☀️ Light Mode", "🌙 Dark Mode"],
+    index=0,
+    horizontal=True,
+    help="Toggle between high-contrast day and dark telemetry command mode."
+)
+is_dark = ("Dark" in theme_choice)
+
+# Dynamic CSS for Light vs Dark Theme with responsive anti-collision layout
+if is_dark:
+    bg_color = "#0B0F19"
+    card_bg = "#1E293B"
+    text_color = "#F8FAFC"
+    sub_color = "#94A3B8"
+    border_color = "#334155"
+    terminal_bg = "#070D18"
+    tab_active_bg = "#38BDF8"
+    tab_active_text = "#0B0F19"
+    tag_bg = "#334155"
+    tag_text = "#E2E8F0"
+else:
+    bg_color = "#F8FAFC"
+    card_bg = "#FFFFFF"
+    text_color = "#0F172A"
+    sub_color = "#475569"
+    border_color = "#E2E8F0"
+    terminal_bg = "#0A192F"
+    tab_active_bg = "#0A192F"
+    tab_active_text = "#FFFFFF"
+    tag_bg = "#F1F5F9"
+    tag_text = "#334155"
+
+st.markdown(f"""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
-    html, body, [class*="css"] {
+    html, body, [class*="css"], .stApp {{
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-        color: #0F172A;
-        background-color: #F8FAFC;
-    }
+        color: {text_color} !important;
+        background-color: {bg_color} !important;
+    }}
 
     /* Top Terminal Branding Bar */
-    .terminal-bar {
-        background: #0A192F;
-        border-bottom: 2px solid #1E3A8A;
-        padding: 14px 24px;
-        border-radius: 4px;
-        margin-bottom: 20px;
+    .terminal-bar {{
+        background: {terminal_bg};
+        border-bottom: 2px solid #2563EB;
+        padding: 16px 22px;
+        border-radius: 6px;
+        margin-bottom: 18px;
         display: flex;
         justify-content: space-between;
         align-items: center;
         flex-wrap: wrap;
-    }
-    .terminal-brand {
+        gap: 12px;
+        min-width: 0;
+    }}
+    .terminal-brand {{
         color: #FFFFFF;
         font-weight: 800;
-        font-size: 16px;
-        letter-spacing: 1.5px;
+        font-size: 15px;
+        letter-spacing: 1.2px;
         display: flex;
         align-items: center;
-        gap: 12px;
-    }
-    .terminal-sub {
+        gap: 10px;
+        flex-wrap: wrap;
+    }}
+    .terminal-sub {{
         color: #94A3B8;
         font-size: 11px;
-        letter-spacing: 1px;
+        letter-spacing: 0.8px;
         font-family: 'JetBrains Mono', monospace;
-    }
-    .terminal-badge {
-        background: rgba(30, 58, 138, 0.6);
+    }}
+    .terminal-badge {{
+        background: rgba(37, 99, 235, 0.25);
         border: 1px solid #3B82F6;
         color: #93C5FD;
-        font-size: 11px;
-        padding: 3px 9px;
-        border-radius: 3px;
+        font-size: 10.5px;
+        padding: 3px 8px;
+        border-radius: 4px;
         font-family: 'JetBrains Mono', monospace;
-    }
+        white-space: nowrap;
+    }}
 
     /* KPI Readout Cards */
-    .kpi-container {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
+    .kpi-container {{
+        background: {card_bg};
+        border: 1px solid {border_color};
         border-radius: 6px;
-        padding: 16px 20px;
+        padding: 14px 18px;
         margin-bottom: 12px;
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        position: relative;
-    }
-    .kpi-label {
-        font-size: 11px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        min-width: 0;
+        overflow: hidden;
+    }}
+    .kpi-label {{
+        font-size: 10.5px;
         text-transform: uppercase;
         letter-spacing: 0.8px;
-        color: #64748B;
+        color: {sub_color};
         font-weight: 600;
         margin-bottom: 4px;
-    }
-    .kpi-value {
-        font-size: 28px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }}
+    .kpi-value {{
+        font-size: 26px;
         font-weight: 800;
-        color: #0A192F;
+        color: {text_color};
         font-family: 'JetBrains Mono', monospace;
         letter-spacing: -0.5px;
         line-height: 1.1;
-    }
-    .kpi-status-tag {
+    }}
+    .kpi-status-tag {{
         display: inline-block;
-        font-size: 10px;
+        font-size: 9.5px;
         font-weight: 700;
         padding: 2px 6px;
         border-radius: 3px;
         margin-top: 6px;
         font-family: 'JetBrains Mono', monospace;
-    }
-    .status-critical {
-        background: #FEE2E2;
-        color: #991B1B;
-    }
-    .status-nominal {
-        background: #ECFDF5;
-        color: #065F46;
-    }
-    .status-monitor {
-        background: #FEF3C7;
-        color: #92400E;
-    }
+        white-space: nowrap;
+    }}
+    .status-critical {{
+        background: {'#450A0A' if is_dark else '#FEE2E2'};
+        color: {'#FCA5A5' if is_dark else '#991B1B'};
+    }}
+    .status-nominal {{
+        background: {'#064E3B' if is_dark else '#ECFDF5'};
+        color: {'#6EE7B7' if is_dark else '#065F46'};
+    }}
+    .status-monitor {{
+        background: {'#451A03' if is_dark else '#FEF3C7'};
+        color: {'#FCD34D' if is_dark else '#92400E'};
+    }}
 
     /* Tab Design */
-    .stTabs [data-baseweb="tab-list"] {
-        gap: 8px;
-        border-bottom: 1px solid #E2E8F0;
+    .stTabs [data-baseweb="tab-list"] {{
+        gap: 6px;
+        border-bottom: 1px solid {border_color};
         padding-bottom: 4px;
-    }
-    .stTabs [data-baseweb="tab"] {
-        height: 42px;
+        flex-wrap: wrap;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        height: 40px;
         border-radius: 4px;
-        padding: 0 16px;
-        color: #475569;
+        padding: 0 14px;
+        color: {sub_color} !important;
         font-weight: 600;
-        font-size: 13px;
+        font-size: 12.5px;
         letter-spacing: 0.2px;
         background: transparent;
         border: none;
-    }
-    .stTabs [aria-selected="true"] {
-        background: #0A192F !important;
-        color: #FFFFFF !important;
-    }
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: {tab_active_bg} !important;
+        color: {tab_active_text} !important;
+    }}
 
     /* Executive Callout Card */
-    .callout-box {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
-        border-left: 3px solid #0A192F;
+    .callout-box {{
+        background: {card_bg};
+        border: 1px solid {border_color};
+        border-left: 3px solid #2563EB;
         padding: 16px 20px;
         border-radius: 4px;
         margin: 14px 0;
-    }
-    .callout-title {
+        min-width: 0;
+    }}
+    .callout-title {{
         font-size: 13px;
         font-weight: 700;
-        color: #0A192F;
+        color: {text_color};
         margin-bottom: 4px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-    }
-    .callout-body {
+    }}
+    .callout-body {{
         font-size: 12.5px;
-        color: #334155;
-        line-height: 1.5;
-    }
+        color: {sub_color};
+        line-height: 1.55;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -198,7 +244,7 @@ st.markdown("""
         </div>
         <div class="terminal-sub">GLOBAL SUPPLY CHAIN DIAGNOSTICS &amp; PRE-DISPATCH SLA RISK ENGINE</div>
     </div>
-    <div style="display:flex; gap:16px; align-items:center;">
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
         <span class="terminal-badge">SOURCE: 180,519 SHIPMENTS</span>
         <span class="terminal-badge">SLA TARGET: 85.0%</span>
         <span class="terminal-badge">ISO 28000 SPEC</span>
@@ -206,9 +252,8 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# ----------------- SIDEBAR CONTROLS -----------------
-st.sidebar.markdown("### OPERATIONAL PARAMETERS")
-st.sidebar.markdown("<p style='font-size:11px; color:#64748B;'>Filter global telemetry records by geographic corridor and contract mode.</p>", unsafe_allow_html=True)
+# ----------------- SIDEBAR FILTERS -----------------
+st.sidebar.markdown("<p style='font-size:11px; color:#64748B; margin-top:10px;'>Filter global telemetry records by geographic corridor and contract mode.</p>", unsafe_allow_html=True)
 
 all_markets = sorted(df_raw['Market'].unique())
 selected_markets = st.sidebar.multiselect("Continental Market", options=all_markets, default=all_markets)
@@ -242,7 +287,7 @@ with col_k1:
     <div class="kpi-container">
         <div class="kpi-label">On-Time Fulfillment</div>
         <div class="kpi-value">{kpi_dict['on_time_delivery_rate']:.1f}%</div>
-        <span class="kpi-status-tag {otdr_status}">GAP TO TARGET: {kpi_dict['on_time_delivery_rate'] - 85.0:+.1f}%</span>
+        <span class="kpi-status-tag {otdr_status}">GAP: {kpi_dict['on_time_delivery_rate'] - 85.0:+.1f}%</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -270,7 +315,7 @@ with col_k4:
     <div class="kpi-container">
         <div class="kpi-label">Delayed Volume</div>
         <div class="kpi-value">{kpi_dict['delayed_orders_count']:,}</div>
-        <span class="kpi-status-tag status-monitor">OF {kpi_dict['total_orders']:,} SHIPMENTS</span>
+        <span class="kpi-status-tag status-monitor">OF {kpi_dict['total_orders']:,} TOTAL</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -279,7 +324,7 @@ with col_k5:
     <div class="kpi-container">
         <div class="kpi-label">Freight Value at Risk</div>
         <div class="kpi-value">${kpi_dict['total_sales']/1e6:.1f}M</div>
-        <span class="kpi-status-tag status-nominal">NET PROFIT: ${kpi_dict['total_profit']/1e6:.1f}M</span>
+        <span class="kpi-status-tag status-nominal">NET: ${kpi_dict['total_profit']/1e6:.1f}M</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -296,11 +341,11 @@ tab1, tab2, tab3, tab4, tab5 = st.tabs([
 with tab1:
     col_t1_left, col_t1_right = st.columns([1, 2])
     with col_t1_left:
-        st.plotly_chart(plot_delivery_classification_pie(df), use_container_width=True)
-        st.plotly_chart(plot_kpi_gauge(kpi_dict['on_time_delivery_rate'], "SLA Adherence vs 85.0% Benchmark"), use_container_width=True)
+        st.plotly_chart(plot_delivery_classification_pie(df, is_dark=is_dark), use_container_width=True)
+        st.plotly_chart(plot_kpi_gauge(kpi_dict['on_time_delivery_rate'], "SLA Adherence vs 85.0% Benchmark", is_dark=is_dark), use_container_width=True)
 
     with col_t1_right:
-        st.plotly_chart(plot_delay_gap_histogram(df), use_container_width=True)
+        st.plotly_chart(plot_delay_gap_histogram(df, is_dark=is_dark), use_container_width=True)
         st.markdown("""
         <div class="callout-box">
             <div class="callout-title">Operational Synthesis: Lead Time Asymmetry</div>
@@ -315,7 +360,7 @@ with tab2:
     col_t2_1, col_t2_2 = st.columns(2)
     with col_t2_1:
         seg_data = customer_segment_impact(df)
-        st.plotly_chart(plot_customer_segment_exposure(seg_data), use_container_width=True)
+        st.plotly_chart(plot_customer_segment_exposure(seg_data, is_dark=is_dark), use_container_width=True)
         st.dataframe(
             seg_data[['Customer Segment', 'total_orders', 'on_time_rate', 'late_risk_pct', 'delayed_sales_exposure']],
             column_config={
@@ -355,7 +400,7 @@ with tab3:
     
     col_t3_a, col_t3_b = st.columns([3, 2])
     with col_t3_a:
-        st.plotly_chart(plot_shipping_mode_comparison(mode_metrics), use_container_width=True)
+        st.plotly_chart(plot_shipping_mode_comparison(mode_metrics, is_dark=is_dark), use_container_width=True)
 
     with col_t3_b:
         st.markdown("#### Shipping Mode Efficiency Benchmark")
@@ -371,9 +416,9 @@ with tab3:
             hide_index=True,
             use_container_width=True
         )
-        st.markdown("""
-        <div class="callout-box" style="border-left-color: #DC2626;">
-            <div class="callout-title" style="color:#DC2626;">Diagnostic Revelation: The Express Shipping Paradox</div>
+        st.markdown(f"""
+        <div class="callout-box" style="border-left-color: {'#F87171' if is_dark else '#DC2626'};">
+            <div class="callout-title" style="color: {'#FCA5A5' if is_dark else '#DC2626'};">Diagnostic Revelation: The Express Shipping Paradox</div>
             <div class="callout-body">
                 First Class shipments display a <b>95.3% delay risk</b> because the order reservation engine promises a 1-day delivery target, while physical line-haul, cross-dock sorting, and carrier handover require an empirical average of <b>2.44 days</b>. Recalibrating scheduling commitments from 1 day to 2 days eliminates this contractual penalty exposure immediately.
             </div>
@@ -383,12 +428,12 @@ with tab3:
 # ----------------- TAB 4: GEOGRAPHIC FRICTION NODES -----------------
 with tab4:
     reg_metrics = regional_delay_index(df)
-    st.plotly_chart(plot_regional_heatmap(reg_metrics), use_container_width=True)
+    st.plotly_chart(plot_regional_heatmap(reg_metrics, is_dark=is_dark), use_container_width=True)
 
     col_t4_l, col_t4_r = st.columns([3, 2])
     with col_t4_l:
         sample_subset = df.sample(min(2500, len(df)), random_state=42)
-        st.plotly_chart(plot_geographic_scatter(sample_subset), use_container_width=True)
+        st.plotly_chart(plot_geographic_scatter(sample_subset, is_dark=is_dark), use_container_width=True)
 
     with col_t4_r:
         st.markdown("#### Bottleneck Regional Corridors (RDI > 1.10)")
@@ -447,10 +492,14 @@ with tab5:
             prob_pct = eval_res['late_probability'] * 100.0
 
             if eval_res['risk_level'] == "High Risk":
+                box_border = "#F87171" if is_dark else "#DC2626"
+                box_bg = "#450A0A" if is_dark else "#FEF2F2"
+                box_title = "#FCA5A5" if is_dark else "#991B1B"
+                box_text = "#FECACA" if is_dark else "#7F1D1D"
                 st.markdown(f"""
-                <div class="callout-box" style="border-left-color: #DC2626; background: #FEF2F2;">
-                    <div class="callout-title" style="color: #991B1B;">STATUS: DISPATCH HOLD RECOMMENDED (RISK: {prob_pct:.1f}%)</div>
-                    <div class="callout-body" style="color: #7F1D1D;">
+                <div class="callout-box" style="border-left-color: {box_border}; background: {box_bg};">
+                    <div class="callout-title" style="color: {box_title};">STATUS: DISPATCH HOLD RECOMMENDED (RISK: {prob_pct:.1f}%)</div>
+                    <div class="callout-body" style="color: {box_text};">
                         This order profile has an elevated likelihood of exceeding promised delivery dates.
                         <br><br><b>Prescribed Dispatch Directives:</b>
                         <br>1. <b>Expedited Cross-Docking</b>: Route through priority container sorting lanes.
@@ -460,10 +509,14 @@ with tab5:
                 </div>
                 """, unsafe_allow_html=True)
             else:
+                box_border = "#34D399" if is_dark else "#059669"
+                box_bg = "#064E3B" if is_dark else "#ECFDF5"
+                box_title = "#6EE7B7" if is_dark else "#065F46"
+                box_text = "#A7F3D0" if is_dark else "#064E3B"
                 st.markdown(f"""
-                <div class="callout-box" style="border-left-color: #059669; background: #ECFDF5;">
-                    <div class="callout-title" style="color: #065F46;">STATUS: CLEARED FOR DISPATCH (RISK: {prob_pct:.1f}%)</div>
-                    <div class="callout-body" style="color: #064E3B;">
+                <div class="callout-box" style="border-left-color: {box_border}; background: {box_bg};">
+                    <div class="callout-title" style="color: {box_title};">STATUS: CLEARED FOR DISPATCH (RISK: {prob_pct:.1f}%)</div>
+                    <div class="callout-body" style="color: {box_text};">
                         Consignment parameters align with historical on-time fulfillment baselines. Standard carrier tender approved.
                     </div>
                 </div>
@@ -471,12 +524,12 @@ with tab5:
 
         st.markdown("##### Supervised Model Benchmark")
         b_df = pd.DataFrame(benchmarks).T
-        st.dataframe(b_df.style.format("{:.4f}").highlight_max(axis=0, color='#D1FAE5'), use_container_width=True)
+        st.dataframe(b_df.style.format("{:.4f}").highlight_max(axis=0, color='#065F46' if is_dark else '#D1FAE5'), use_container_width=True)
 
 # Footer
 st.markdown("---")
-st.markdown("""
-<div style="display:flex; justify-content:space-between; font-size:11px; color:#94A3B8; font-family:'JetBrains Mono', monospace;">
+st.markdown(f"""
+<div style="display:flex; justify-content:space-between; font-size:11px; color:{sub_color}; font-family:'JetBrains Mono', monospace; flex-wrap:wrap; gap:8px;">
     <span>APL LOGISTICS TELEMETRY CONSOLE // KWE GROUP GLOBAL OPERATIONS</span>
     <span>DECISION INTELLIGENCE SYSTEM // UNIFIED MENTOR RESEARCH</span>
 </div>
