@@ -2,7 +2,8 @@
 APL Logistics | Global Fleet Telemetry & Delay Risk Platform
 Enterprise Dispatch & Supply Chain Diagnostic Platform
 Developed for Unified Mentor Data Science Internship
-Includes Dynamic Light & Dark Theme Modes and Responsive Collision-Free Layouts.
+Features authentic GlassyUI glassmorphism design (inspired by alexburlis/glassyui)
+with hardware-accelerated backdrop blur, specular rims, and adaptive Light/Dark themes.
 """
 
 import streamlit as st
@@ -30,46 +31,80 @@ from src.models import load_trained_model, load_benchmark_results, predict_delay
 
 # Page Configuration
 st.set_page_config(
-    page_title="APL Logistics | Global Fleet Telemetry Console",
+    page_title="APL Logistics | Fleet Telemetry Console",
     page_icon="⚓",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
-# ----------------- SIDEBAR CONTROLS & THEME TOGGLE -----------------
+# ----------------- SIDEBAR THEME SWITCHER -----------------
 st.sidebar.markdown("### OPERATIONAL PARAMETERS")
 theme_choice = st.sidebar.radio(
     "Interface Theme",
-    ["☀️ Light Mode", "🌙 Dark Mode"],
+    ["☀️ Glassy Light", "🌙 Glassy Dark"],
     index=0,
     horizontal=True,
-    help="Toggle between high-contrast day and dark telemetry command mode."
+    help="Toggle between frosted daylight glass and deep obsidian telemetry glass."
 )
 is_dark = ("Dark" in theme_choice)
 
-# Dynamic CSS for Light vs Dark Theme with responsive anti-collision layout
+# ----------------- GLASSYUI DESIGN TOKENS (alexburlis/glassyui inspired) -----------------
 if is_dark:
-    bg_color = "#0B0F19"
-    card_bg = "#1E293B"
+    # Deep Obsidian Telemetry Glass
+    mesh_bg = """
+        radial-gradient(at 5% 10%, rgba(30, 58, 138, 0.40) 0px, transparent 50%),
+        radial-gradient(at 95% 85%, rgba(14, 116, 144, 0.35) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(37, 99, 235, 0.15) 0px, transparent 60%),
+        #070D18
+    """
+    glass_card_bg = "rgba(15, 23, 42, 0.65)"
+    glass_card_border = "1px solid rgba(255, 255, 255, 0.12)"
+    glass_card_shadow = "0 8px 32px 0 rgba(0, 0, 0, 0.37), inset 0 1px 1px 0 rgba(255, 255, 255, 0.18)"
+    glass_header_bg = "rgba(10, 25, 47, 0.75)"
+    glass_header_border = "1px solid rgba(59, 130, 246, 0.35)"
     text_color = "#F8FAFC"
     sub_color = "#94A3B8"
-    border_color = "#334155"
-    terminal_bg = "#070D18"
-    tab_active_bg = "#38BDF8"
-    tab_active_text = "#0B0F19"
-    tag_bg = "#334155"
-    tag_text = "#E2E8F0"
+    accent_blue = "#38BDF8"
+    tag_crit_bg = "rgba(220, 38, 38, 0.25)"
+    tag_crit_border = "1px solid rgba(248, 113, 113, 0.4)"
+    tag_crit_text = "#FCA5A5"
+    tag_nom_bg = "rgba(5, 150, 105, 0.25)"
+    tag_nom_border = "1px solid rgba(52, 211, 153, 0.4)"
+    tag_nom_text = "#6EE7B7"
+    tag_mon_bg = "rgba(217, 119, 6, 0.25)"
+    tag_mon_border = "1px solid rgba(251, 191, 36, 0.4)"
+    tag_mon_text = "#FCD34D"
+    tab_active_bg = "rgba(56, 189, 248, 0.25)"
+    tab_active_border = "1px solid #38BDF8"
+    tab_active_text = "#38BDF8"
 else:
-    bg_color = "#F8FAFC"
-    card_bg = "#FFFFFF"
+    # Luminous Frosted Daylight Glass
+    mesh_bg = """
+        radial-gradient(at 5% 5%, rgba(219, 234, 254, 0.75) 0px, transparent 55%),
+        radial-gradient(at 95% 90%, rgba(254, 243, 199, 0.55) 0px, transparent 50%),
+        radial-gradient(at 40% 60%, rgba(224, 242, 254, 0.60) 0px, transparent 50%),
+        #F1F5F9
+    """
+    glass_card_bg = "rgba(255, 255, 255, 0.65)"
+    glass_card_border = "1px solid rgba(255, 255, 255, 0.85)"
+    glass_card_shadow = "0 8px 32px 0 rgba(15, 23, 42, 0.08), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95)"
+    glass_header_bg = "rgba(10, 25, 47, 0.90)"
+    glass_header_border = "1px solid rgba(30, 58, 138, 0.5)"
     text_color = "#0F172A"
     sub_color = "#475569"
-    border_color = "#E2E8F0"
-    terminal_bg = "#0A192F"
-    tab_active_bg = "#0A192F"
+    accent_blue = "#1E3A8A"
+    tag_crit_bg = "rgba(254, 226, 226, 0.85)"
+    tag_crit_border = "1px solid #FCA5A5"
+    tag_crit_text = "#991B1B"
+    tag_nom_bg = "rgba(236, 253, 245, 0.85)"
+    tag_nom_border = "1px solid #6EE7B7"
+    tag_nom_text = "#065F46"
+    tag_mon_bg = "rgba(254, 243, 199, 0.85)"
+    tag_mon_border = "1px solid #FCD34D"
+    tag_mon_text = "#92400E"
+    tab_active_bg = "rgba(10, 25, 47, 0.92)"
+    tab_active_border = "1px solid #0A192F"
     tab_active_text = "#FFFFFF"
-    tag_bg = "#F1F5F9"
-    tag_text = "#334155"
 
 st.markdown(f"""
 <style>
@@ -78,16 +113,29 @@ st.markdown(f"""
     html, body, [class*="css"], .stApp {{
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         color: {text_color} !important;
-        background-color: {bg_color} !important;
+        background: {mesh_bg} !important;
+        background-attachment: fixed !important;
     }}
 
-    /* Top Terminal Branding Bar */
-    .terminal-bar {{
-        background: {terminal_bg};
-        border-bottom: 2px solid #2563EB;
+    /* Glassy Sidebar */
+    [data-testid="stSidebar"] {{
+        background: {glass_card_bg} !important;
+        backdrop-filter: blur(18px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+        border-right: {glass_card_border} !important;
+        box-shadow: {glass_card_shadow} !important;
+    }}
+
+    /* Top Glassy Terminal Banner (inspired by alexburlis/glassyui) */
+    .glass-terminal-bar {{
+        background: {glass_header_bg};
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: {glass_header_border};
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.25), inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
         padding: 16px 22px;
-        border-radius: 6px;
-        margin-bottom: 18px;
+        border-radius: 8px;
+        margin-bottom: 20px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -106,32 +154,42 @@ st.markdown(f"""
         flex-wrap: wrap;
     }}
     .terminal-sub {{
-        color: #94A3B8;
+        color: #CBD5E1;
         font-size: 11px;
         letter-spacing: 0.8px;
         font-family: 'JetBrains Mono', monospace;
     }}
-    .terminal-badge {{
-        background: rgba(37, 99, 235, 0.25);
-        border: 1px solid #3B82F6;
-        color: #93C5FD;
+    .glass-badge {{
+        background: rgba(59, 130, 246, 0.2);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(147, 197, 253, 0.45);
+        color: #BFDBFE;
         font-size: 10.5px;
-        padding: 3px 8px;
+        padding: 3px 9px;
         border-radius: 4px;
         font-family: 'JetBrains Mono', monospace;
         white-space: nowrap;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }}
 
-    /* KPI Readout Cards */
-    .kpi-container {{
-        background: {card_bg};
-        border: 1px solid {border_color};
-        border-radius: 6px;
-        padding: 14px 18px;
-        margin-bottom: 12px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    /* Glassy KPI Readout Tiles */
+    .glass-kpi-card {{
+        background: {glass_card_bg};
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: {glass_card_border};
+        border-radius: 8px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        box-shadow: {glass_card_shadow};
         min-width: 0;
         overflow: hidden;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }}
+    .glass-kpi-card:hover {{
+        transform: translateY(-2px);
+        box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.15), inset 0 1px 1px 0 rgba(255, 255, 255, 0.3);
     }}
     .kpi-label {{
         font-size: 10.5px;
@@ -145,46 +203,54 @@ st.markdown(f"""
         text-overflow: ellipsis;
     }}
     .kpi-value {{
-        font-size: 26px;
+        font-size: 27px;
         font-weight: 800;
         color: {text_color};
         font-family: 'JetBrains Mono', monospace;
         letter-spacing: -0.5px;
         line-height: 1.1;
     }}
-    .kpi-status-tag {{
+    .glass-status-tag {{
         display: inline-block;
         font-size: 9.5px;
         font-weight: 700;
-        padding: 2px 6px;
-        border-radius: 3px;
+        padding: 2.5px 7px;
+        border-radius: 4px;
         margin-top: 6px;
         font-family: 'JetBrains Mono', monospace;
         white-space: nowrap;
     }}
-    .status-critical {{
-        background: {'#450A0A' if is_dark else '#FEE2E2'};
-        color: {'#FCA5A5' if is_dark else '#991B1B'};
+    .tag-crit {{
+        background: {tag_crit_bg};
+        border: {tag_crit_border};
+        color: {tag_crit_text};
     }}
-    .status-nominal {{
-        background: {'#064E3B' if is_dark else '#ECFDF5'};
-        color: {'#6EE7B7' if is_dark else '#065F46'};
+    .tag-nom {{
+        background: {tag_nom_bg};
+        border: {tag_nom_border};
+        color: {tag_nom_text};
     }}
-    .status-monitor {{
-        background: {'#451A03' if is_dark else '#FEF3C7'};
-        color: {'#FCD34D' if is_dark else '#92400E'};
+    .tag-mon {{
+        background: {tag_mon_bg};
+        border: {tag_mon_border};
+        color: {tag_mon_text};
     }}
 
-    /* Tab Design */
+    /* Glassy Tabs */
     .stTabs [data-baseweb="tab-list"] {{
+        background: {glass_card_bg};
+        backdrop-filter: blur(12px) saturate(180%);
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        border: {glass_card_border};
+        border-radius: 8px;
+        padding: 4px 6px;
         gap: 6px;
-        border-bottom: 1px solid {border_color};
-        padding-bottom: 4px;
+        box-shadow: {glass_card_shadow};
         flex-wrap: wrap;
     }}
     .stTabs [data-baseweb="tab"] {{
-        height: 40px;
-        border-radius: 4px;
+        height: 38px;
+        border-radius: 6px;
         padding: 0 14px;
         color: {sub_color} !important;
         font-weight: 600;
@@ -192,34 +258,62 @@ st.markdown(f"""
         letter-spacing: 0.2px;
         background: transparent;
         border: none;
+        transition: all 0.2s ease;
     }}
     .stTabs [aria-selected="true"] {{
         background: {tab_active_bg} !important;
+        border: {tab_active_border} !important;
         color: {tab_active_text} !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
     }}
 
-    /* Executive Callout Card */
-    .callout-box {{
-        background: {card_bg};
-        border: 1px solid {border_color};
-        border-left: 3px solid #2563EB;
+    /* Glassy Callout Panels */
+    .glass-callout {{
+        background: {glass_card_bg};
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: {glass_card_border};
+        border-left: 4px solid #2563EB;
         padding: 16px 20px;
-        border-radius: 4px;
-        margin: 14px 0;
+        border-radius: 8px;
+        margin: 16px 0;
+        box-shadow: {glass_card_shadow};
         min-width: 0;
     }}
     .callout-title {{
         font-size: 13px;
         font-weight: 700;
         color: {text_color};
-        margin-bottom: 4px;
+        margin-bottom: 5px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }}
     .callout-body {{
         font-size: 12.5px;
         color: {sub_color};
-        line-height: 1.55;
+        line-height: 1.6;
+    }}
+
+    /* Glassy Action Buttons */
+    .stButton > button {{
+        background: {glass_card_bg} !important;
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(59, 130, 246, 0.5) !important;
+        color: {text_color} !important;
+        font-weight: 700 !important;
+        font-size: 12px !important;
+        letter-spacing: 0.8px !important;
+        border-radius: 6px !important;
+        padding: 10px 20px !important;
+        box-shadow: 0 4px 16px 0 rgba(37, 99, 235, 0.2), inset 0 1px 1px 0 rgba(255, 255, 255, 0.25) !important;
+        transition: all 0.25s ease !important;
+    }}
+    .stButton > button:hover {{
+        background: rgba(37, 99, 235, 0.85) !important;
+        color: #FFFFFF !important;
+        box-shadow: 0 6px 20px 0 rgba(37, 99, 235, 0.45) !important;
+        transform: translateY(-1px) !important;
     }}
 </style>
 """, unsafe_allow_html=True)
@@ -234,20 +328,20 @@ except Exception as err:
     st.error(f"Dataset load failure: {err}")
     st.stop()
 
-# ----------------- TOP TERMINAL HEADER -----------------
+# ----------------- TOP GLASSY TERMINAL HEADER -----------------
 st.markdown("""
-<div class="terminal-bar">
+<div class="glass-terminal-bar">
     <div>
         <div class="terminal-brand">
             APL LOGISTICS &nbsp;//&nbsp; KWE GROUP
-            <span class="terminal-badge">FLEET TELEMETRY CONSOLE</span>
+            <span class="glass-badge">GLASSY TELEMETRY CONSOLE</span>
         </div>
         <div class="terminal-sub">GLOBAL SUPPLY CHAIN DIAGNOSTICS &amp; PRE-DISPATCH SLA RISK ENGINE</div>
     </div>
     <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-        <span class="terminal-badge">SOURCE: 180,519 SHIPMENTS</span>
-        <span class="terminal-badge">SLA TARGET: 85.0%</span>
-        <span class="terminal-badge">ISO 28000 SPEC</span>
+        <span class="glass-badge">SOURCE: 180,519 SHIPMENTS</span>
+        <span class="glass-badge">SLA TARGET: 85.0%</span>
+        <span class="glass-badge">ISO 28000 SPEC</span>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -278,53 +372,53 @@ df = df_raw[
 
 kpi_dict = calculate_kpis(df)
 
-# ----------------- HIGH-DENSITY METRIC STRIP -----------------
+# ----------------- HIGH-DENSITY GLASSY METRIC STRIP -----------------
 col_k1, col_k2, col_k3, col_k4, col_k5 = st.columns(5)
 
 with col_k1:
-    otdr_status = "status-critical" if kpi_dict['on_time_delivery_rate'] < 70 else "status-nominal"
+    otdr_status = "tag-crit" if kpi_dict['on_time_delivery_rate'] < 70 else "tag-nom"
     st.markdown(f"""
-    <div class="kpi-container">
+    <div class="glass-kpi-card">
         <div class="kpi-label">On-Time Fulfillment</div>
         <div class="kpi-value">{kpi_dict['on_time_delivery_rate']:.1f}%</div>
-        <span class="kpi-status-tag {otdr_status}">GAP: {kpi_dict['on_time_delivery_rate'] - 85.0:+.1f}%</span>
+        <span class="glass-status-tag {otdr_status}">GAP: {kpi_dict['on_time_delivery_rate'] - 85.0:+.1f}%</span>
     </div>
     """, unsafe_allow_html=True)
 
 with col_k2:
     delay_sign = "+" if kpi_dict['avg_delivery_delay'] > 0 else ""
     st.markdown(f"""
-    <div class="kpi-container">
+    <div class="glass-kpi-card">
         <div class="kpi-label">Mean Transit Deviation</div>
         <div class="kpi-value">{delay_sign}{kpi_dict['avg_delivery_delay']:.2f}d</div>
-        <span class="kpi-status-tag status-monitor">SCHEDULED VS REAL</span>
+        <span class="glass-status-tag tag-mon">SCHEDULED VS REAL</span>
     </div>
     """, unsafe_allow_html=True)
 
 with col_k3:
     st.markdown(f"""
-    <div class="kpi-container">
+    <div class="glass-kpi-card">
         <div class="kpi-label">Late Risk Ratio</div>
         <div class="kpi-value">{kpi_dict['late_delivery_risk_ratio']:.1f}%</div>
-        <span class="kpi-status-tag status-critical">CARRIER DEFAULT RISK</span>
+        <span class="glass-status-tag tag-crit">CARRIER DEFAULT RISK</span>
     </div>
     """, unsafe_allow_html=True)
 
 with col_k4:
     st.markdown(f"""
-    <div class="kpi-container">
+    <div class="glass-kpi-card">
         <div class="kpi-label">Delayed Volume</div>
         <div class="kpi-value">{kpi_dict['delayed_orders_count']:,}</div>
-        <span class="kpi-status-tag status-monitor">OF {kpi_dict['total_orders']:,} TOTAL</span>
+        <span class="glass-status-tag tag-mon">OF {kpi_dict['total_orders']:,} TOTAL</span>
     </div>
     """, unsafe_allow_html=True)
 
 with col_k5:
     st.markdown(f"""
-    <div class="kpi-container">
+    <div class="glass-kpi-card">
         <div class="kpi-label">Freight Value at Risk</div>
         <div class="kpi-value">${kpi_dict['total_sales']/1e6:.1f}M</div>
-        <span class="kpi-status-tag status-nominal">NET: ${kpi_dict['total_profit']/1e6:.1f}M</span>
+        <span class="glass-status-tag tag-nom">NET: ${kpi_dict['total_profit']/1e6:.1f}M</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -347,7 +441,7 @@ with tab1:
     with col_t1_right:
         st.plotly_chart(plot_delay_gap_histogram(df, is_dark=is_dark), use_container_width=True)
         st.markdown("""
-        <div class="callout-box">
+        <div class="glass-callout">
             <div class="callout-title">Operational Synthesis: Lead Time Asymmetry</div>
             <div class="callout-body">
                 The global shipment distribution exhibits a pronounced right-skewed tail where delivery delay gaps extend up to +4 days beyond promised delivery dates. Crucially, <b>24.0% of all orders arrive ahead of schedule</b> (early fulfillment), indicating that physical line-haul transport capacity exists, but <b>scheduling calibration mismatches</b> produce an artificial 57.3% delayed order rate.
@@ -417,7 +511,7 @@ with tab3:
             use_container_width=True
         )
         st.markdown(f"""
-        <div class="callout-box" style="border-left-color: {'#F87171' if is_dark else '#DC2626'};">
+        <div class="glass-callout" style="border-left-color: {'#F87171' if is_dark else '#DC2626'};">
             <div class="callout-title" style="color: {'#FCA5A5' if is_dark else '#DC2626'};">Diagnostic Revelation: The Express Shipping Paradox</div>
             <div class="callout-body">
                 First Class shipments display a <b>95.3% delay risk</b> because the order reservation engine promises a 1-day delivery target, while physical line-haul, cross-dock sorting, and carrier handover require an empirical average of <b>2.44 days</b>. Recalibrating scheduling commitments from 1 day to 2 days eliminates this contractual penalty exposure immediately.
@@ -471,7 +565,7 @@ with tab5:
         in_qty = st.slider("Consignment Unit Quantity", min_value=1, max_value=10, value=2)
         in_benefit = st.number_input("Expected Gross Margin ($ USD)", value=22.0, step=2.0)
 
-        run_eval = st.button("RUN PRE-DISPATCH RISK EVALUATION", type="primary", use_container_width=True)
+        run_eval = st.button("RUN PRE-DISPATCH RISK EVALUATION", use_container_width=True)
 
     with col_p2:
         st.markdown("##### Dispatch Clearance Verdict")
@@ -493,11 +587,11 @@ with tab5:
 
             if eval_res['risk_level'] == "High Risk":
                 box_border = "#F87171" if is_dark else "#DC2626"
-                box_bg = "#450A0A" if is_dark else "#FEF2F2"
+                box_bg = "rgba(127, 29, 29, 0.45)" if is_dark else "rgba(254, 242, 242, 0.85)"
                 box_title = "#FCA5A5" if is_dark else "#991B1B"
                 box_text = "#FECACA" if is_dark else "#7F1D1D"
                 st.markdown(f"""
-                <div class="callout-box" style="border-left-color: {box_border}; background: {box_bg};">
+                <div class="glass-callout" style="border-left-color: {box_border}; background: {box_bg};">
                     <div class="callout-title" style="color: {box_title};">STATUS: DISPATCH HOLD RECOMMENDED (RISK: {prob_pct:.1f}%)</div>
                     <div class="callout-body" style="color: {box_text};">
                         This order profile has an elevated likelihood of exceeding promised delivery dates.
@@ -510,11 +604,11 @@ with tab5:
                 """, unsafe_allow_html=True)
             else:
                 box_border = "#34D399" if is_dark else "#059669"
-                box_bg = "#064E3B" if is_dark else "#ECFDF5"
+                box_bg = "rgba(6, 78, 59, 0.45)" if is_dark else "rgba(236, 253, 245, 0.85)"
                 box_title = "#6EE7B7" if is_dark else "#065F46"
                 box_text = "#A7F3D0" if is_dark else "#064E3B"
                 st.markdown(f"""
-                <div class="callout-box" style="border-left-color: {box_border}; background: {box_bg};">
+                <div class="glass-callout" style="border-left-color: {box_border}; background: {box_bg};">
                     <div class="callout-title" style="color: {box_title};">STATUS: CLEARED FOR DISPATCH (RISK: {prob_pct:.1f}%)</div>
                     <div class="callout-body" style="color: {box_text};">
                         Consignment parameters align with historical on-time fulfillment baselines. Standard carrier tender approved.
@@ -531,6 +625,6 @@ st.markdown("---")
 st.markdown(f"""
 <div style="display:flex; justify-content:space-between; font-size:11px; color:{sub_color}; font-family:'JetBrains Mono', monospace; flex-wrap:wrap; gap:8px;">
     <span>APL LOGISTICS TELEMETRY CONSOLE // KWE GROUP GLOBAL OPERATIONS</span>
-    <span>DECISION INTELLIGENCE SYSTEM // UNIFIED MENTOR RESEARCH</span>
+    <span>GLASSYUI ENGINE // UNIFIED MENTOR RESEARCH</span>
 </div>
 """, unsafe_allow_html=True)
