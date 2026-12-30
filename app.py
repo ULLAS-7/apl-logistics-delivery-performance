@@ -77,6 +77,8 @@ if is_dark:
     tab_active_bg = "rgba(56, 189, 248, 0.25)"
     tab_active_border = "1px solid #38BDF8"
     tab_active_text = "#38BDF8"
+    # Dataframes are canvas-drawn in the light base theme, so CSS color rules cannot reach their text
+    table_filter = "invert(1) hue-rotate(180deg)"
 else:
     # Luminous Frosted Daylight Glass
     mesh_bg = """
@@ -105,6 +107,7 @@ else:
     tab_active_bg = "rgba(10, 25, 47, 0.92)"
     tab_active_border = "1px solid #0A192F"
     tab_active_text = "#FFFFFF"
+    table_filter = "none"
 
 st.markdown(f"""
 <style>
@@ -124,6 +127,23 @@ st.markdown(f"""
         -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
         border-right: {glass_card_border} !important;
         box-shadow: {glass_card_shadow} !important;
+    }}
+
+    /* Theme-aware text for sidebar headings, widget labels, radio options and slider values */
+    [data-testid="stSidebar"] h3,
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stRadio"] label p,
+    [data-testid="stSliderThumbValue"],
+    [data-testid="stSliderTickBar"] {{
+        color: {text_color} !important;
+    }}
+    [data-testid="stWidgetLabel"] svg {{
+        stroke: {sub_color} !important;
+    }}
+
+    /* Theme-aware dataframes */
+    [data-testid="stDataFrameResizable"] {{
+        filter: {table_filter};
     }}
 
     /* Top Glassy Terminal Banner (inspired by alexburlis/glassyui) */
@@ -371,6 +391,8 @@ df = df_raw[
 ]
 
 kpi_dict = calculate_kpis(df)
+seg_data = customer_segment_impact(df)
+delayed_exposure = seg_data['delayed_sales_exposure'].sum()
 
 # ----------------- HIGH-DENSITY GLASSY METRIC STRIP -----------------
 col_k1, col_k2, col_k3, col_k4, col_k5 = st.columns(5)
@@ -416,9 +438,9 @@ with col_k4:
 with col_k5:
     st.markdown(f"""
     <div class="glass-kpi-card">
-        <div class="kpi-label">Freight Value at Risk</div>
+        <div class="kpi-label">Total Freight Value</div>
         <div class="kpi-value">${kpi_dict['total_sales']/1e6:.1f}M</div>
-        <span class="glass-status-tag tag-nom">NET: ${kpi_dict['total_profit']/1e6:.1f}M</span>
+        <span class="glass-status-tag tag-crit">DELAYED: ${delayed_exposure/1e6:.2f}M</span>
     </div>
     """, unsafe_allow_html=True)
 
@@ -453,7 +475,6 @@ with tab1:
 with tab2:
     col_t2_1, col_t2_2 = st.columns(2)
     with col_t2_1:
-        seg_data = customer_segment_impact(df)
         st.plotly_chart(plot_customer_segment_exposure(seg_data, is_dark=is_dark), use_container_width=True)
         st.dataframe(
             seg_data[['Customer Segment', 'total_orders', 'on_time_rate', 'late_risk_pct', 'delayed_sales_exposure']],
@@ -510,12 +531,21 @@ with tab3:
             hide_index=True,
             use_container_width=True
         )
+        first_class = mode_metrics[mode_metrics['Shipping Mode'] == 'First Class']
+        if first_class.empty:
+            paradox_text = "Include First Class in the Carrier Transit Tier filter to see this diagnostic."
+        else:
+            fc = first_class.iloc[0]
+            paradox_text = (
+                f"First Class shipments display a <b>{fc['late_risk_ratio'] * 100:.1f}% delay risk</b> because the order "
+                f"reservation engine promises a {fc['avg_sched_days']:.0f}-day delivery target, while physical line-haul, "
+                f"cross-dock sorting, and carrier handover require an empirical average of <b>{fc['avg_real_days']:.2f} days</b>. "
+                f"The scheduling commitment should be recalibrated to match actual fulfillment time."
+            )
         st.markdown(f"""
         <div class="glass-callout" style="border-left-color: {'#F87171' if is_dark else '#DC2626'};">
             <div class="callout-title" style="color: {'#FCA5A5' if is_dark else '#DC2626'};">Diagnostic Revelation: The Express Shipping Paradox</div>
-            <div class="callout-body">
-                First Class shipments display a <b>95.3% delay risk</b> because the order reservation engine promises a 1-day delivery target, while physical line-haul, cross-dock sorting, and carrier handover require an empirical average of <b>2.44 days</b>. Recalibrating scheduling commitments from 1 day to 2 days eliminates this contractual penalty exposure immediately.
-            </div>
+            <div class="callout-body">{paradox_text}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -618,7 +648,7 @@ with tab5:
 
         st.markdown("##### Supervised Model Benchmark")
         b_df = pd.DataFrame(benchmarks).T
-        st.dataframe(b_df.style.format("{:.4f}").highlight_max(axis=0, color='#065F46' if is_dark else '#D1FAE5'), use_container_width=True)
+        st.dataframe(b_df.style.format("{:.4f}").highlight_max(axis=0, color='#D1FAE5'), use_container_width=True)
 
 # Footer
 st.markdown("---")

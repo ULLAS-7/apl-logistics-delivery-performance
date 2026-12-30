@@ -39,11 +39,12 @@
 > At the top of the dashboard, you see our executive KPI scorecards:
 > - Our baseline **On-Time Delivery Rate** is currently **42.7%**, against our target of 85%.
 > - The **Average Delivery Delay Gap** is **+0.57 days**.
-> - The historical **Late Delivery Risk Ratio** stands at **54.8%**, representing over **$37.8 Million USD** in delayed sales exposure.
+> - The historical **Late Delivery Risk Ratio** stands at **54.8%**.
+> - **Total Freight Value** is **$36.8 Million USD**, of which **$21.07 Million USD** is delayed sales exposure.
 > 
 > In **Tab 1: Delivery Performance Overview**, we have an interactive gauge chart and a bimodal distribution histogram of the Delay Gap. Interestingly, 24% of orders arrive early, showing that transport capacity exists, but scheduling calibration is misaligned.
 > 
-> In **Tab 2: Delay Risk Analysis**, we break down delay exposure across customer segments. Notice that Corporate clients alone represent over **$11.48 Million** in delayed goods, creating critical SLA compliance risks."
+> In **Tab 2: Delay Risk Analysis**, we break down delay exposure across customer segments. Notice that Corporate clients alone represent **$6.38 Million** in delayed goods, creating critical SLA compliance risks."
 
 ---
 
@@ -53,12 +54,12 @@
 > "One of the most profound discoveries of this research is what I termed the **'Express Shipping Mode Paradox'** in Tab 3.
 > 
 > Look at this comparison:
-> - **Standard Class** has an on-time delivery rate of nearly **62%**.
+> - **Standard Class** has an on-time delivery rate of **60.2%**.
 > - But **First Class** exhibits an astounding **95.3% late delivery rate**, and **Second Class** sits at **76.6%** late!
 > 
-> Why does this happen? The scheduling engine promises a 1-day delivery for First Class, but empirical fulfillment physically takes an average of **2.44 days**. The failure is not carrier transit speed—it is **unrealistic promise-setting in the order booking system**.
+> Why does this happen? The scheduling engine promises a 1-day delivery for First Class, but actual fulfillment takes an average of **2.00 days**. The failure is not carrier transit speed—it is **unrealistic promise-setting in the order booking system**.
 > 
-> In **Tab 4: Regional & Market Heatmaps**, we utilize our **Regional Delay Index (RDI)**. You can see elevated risk corridors highlighted in Central Africa (RDI of 1.21), Eastern Asia, and Southern Europe, pinpointing exact geographic bottlenecks where customs pre-clearance is needed."
+> In **Tab 4: Regional & Market Heatmaps**, we utilize our **Regional Delay Index (RDI)**. You can see elevated risk corridors highlighted in Central Africa (RDI of 1.20) and Central Asia (RDI of 1.15), the only two regions above the 1.10 high-risk threshold."
 
 ---
 
@@ -79,7 +80,7 @@
 *(Show summary slide or concluding dashboard view)*
 
 > "To conclude, this project provides APL Logistics with clear, high-impact business recommendations:
-> 1. **Immediately recalibrate express shipping windows**: Increase First Class promise from 1 day to 2 days, cutting delay rates by over 70%.
+> 1. **Immediately recalibrate express shipping windows**: Increase First Class promise from 1 day to 2 days, because every First Class order in the dataset took exactly 2 days.
 > 2. **Integrate the predictive risk model** into warehouse dispatch gates to flag high-risk orders before carrier handover.
 > 3. **Protect Corporate SLAs** with automated early-warning notifications.
 > 

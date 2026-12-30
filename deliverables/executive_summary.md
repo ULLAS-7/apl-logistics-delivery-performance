@@ -15,19 +15,19 @@ APL Logistics manages high-volume, multi-continental freight distribution where 
 1. **Unacceptable Baseline On-Time Fulfillment**:
    - The enterprise achieves an overall **On-Time Delivery Rate of only 42.72%**.
    - **54.83% of all shipments** trigger late delivery flags, resulting in an average global delay gap of **+0.57 days** beyond scheduled commitments.
-   - **$37.83 Million USD** in gross merchandise value is currently subjected to late fulfillment risks.
+   - **$21.07 Million USD** of the **$36.78 Million USD** in total sales sits on delayed shipments.
 
 2. **The "Express Shipping" Paradox**:
    - Premium expedited delivery tiers suffer from near-total operational failure:
      - **First Class Shipments**: **95.32% Late Delivery Rate**
      - **Second Class Shipments**: **76.63% Late Delivery Rate**
-   - *Root Cause*: Order management software promises an unrealistic 1-to-2 day delivery window, while empirical warehouse processing and multi-modal transit physically require an average of 2.44 days. The failure is primarily caused by **uncalibrated scheduling rules**, not freight transport failures.
+   - *Root Cause*: Order management software promises 1 day for First Class and 2 days for Second Class, while actual fulfillment averages **2.00 days** and **3.99 days** respectively. The failure is primarily caused by **uncalibrated scheduling rules**, not freight transport failures.
 
 3. **Regional Friction Points**:
-   - Deliveries to **Central Africa (RDI: 1.21)**, **Eastern Asia (RDI: 1.15)**, and **Southern Europe (RDI: 1.11)** experience the highest delay intensity due to cross-border customs bottlenecks and localized intermodal transfer delays.
+   - Deliveries to **Central Africa (RDI: 1.20)** and **Central Asia (RDI: 1.15)** are the only two regions above the 1.10 high-risk threshold, followed by **South Asia (RDI: 1.08)** and **Western Europe (RDI: 1.08)**.
 
 4. **Corporate Account Exposure**:
-   - Over **$11.48 Million USD** of delayed shipments belong to high-value Corporate enterprise accounts. Frequent delay violations severely threaten SLA compliance and increase the risk of contract renegotiations and client churn.
+   - **$6.38 Million USD** of delayed shipments belong to high-value Corporate enterprise accounts. Frequent delay violations severely threaten SLA compliance and increase the risk of contract renegotiations and client churn.
 
 ---
 
@@ -44,10 +44,10 @@ To resolve these vulnerabilities, we developed and deployed a comprehensive inte
 
 | Priority | Strategic Intervention | Expected Operational Impact | Timeframe |
 | :--- | :--- | :--- | :--- |
-| **P1** | **Promise Window Recalibration**: Update ERP scheduling to promise 2 days for First Class and 3 days for Second Class | Reduces First Class late delivery rate from 95.3% to <25% immediately | 0–30 Days |
-| **P2** | **Predictive Dispatch Gate**: Embed ML delay risk scoring into the dispatch console; orders with >65% risk receive priority handling | Mitigates an estimated 15,000 late shipments annually | 30–60 Days |
-| **P3** | **Regional Customs Corridors**: Partner with accredited cross-dock partners in Central Africa and Eastern Asia | Reduces regional delay gap by 0.35 days | 60–120 Days |
-| **P4** | **Proactive SLA Governance**: Automated early-warning notifications to Corporate clients upon delay detection | Preserves contractual goodwill and protects ~$11.5M in enterprise revenue | 30–90 Days |
+| **P1** | **Promise Window Recalibration**: Update ERP scheduling to promise 2 days for First Class and 4 days for Second Class | Aligns promises with actual averages of 2.00 and 3.99 days; every First Class order in the dataset took exactly 2 days | 0–30 Days |
+| **P2** | **Predictive Dispatch Gate**: Embed ML delay risk scoring into the dispatch console; orders with >65% risk receive priority handling | Flags high-risk orders before carrier handover (84.30% precision) | 30–60 Days |
+| **P3** | **Regional Customs Corridors**: Partner with accredited cross-dock partners in Central Africa and Central Asia | Targets the two regions with RDI above 1.10 | 60–120 Days |
+| **P4** | **Proactive SLA Governance**: Automated early-warning notifications to Corporate clients upon delay detection | Preserves contractual goodwill and addresses $6.38M in delayed Corporate sales | 30–90 Days |
 
 ---
 
