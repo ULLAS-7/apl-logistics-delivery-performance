@@ -25,11 +25,11 @@ APL Logistics manages high-velocity, multi-regional shipping operations globally
 ## 🔬 Core Diagnostic Findings
 - **Baseline Global Performance**: Global On-Time Delivery Rate (OTDR) is **42.72%**, with **54.83%** of shipments carrying high delay risk.
 - **The Express Shipping Paradox**:
-  - **First Class Shipments**: **95.32% Late Risk** (Scheduled: 1 day; Actual: 2.44 days).
-  - **Second Class Shipments**: **76.63% Late Risk** (Scheduled: 2 days; Actual: 2.45 days).
+  - **First Class Shipments**: **95.32% Late Risk** (Scheduled: 1 day; Actual: 2.00 days).
+  - **Second Class Shipments**: **76.63% Late Risk** (Scheduled: 2 days; Actual: 3.99 days).
   - **Standard Class Shipments**: **38.07% Late Risk** (Scheduled: 4 days; Actual: 4.00 days).
   - *Root Cause*: Over-promising in the order booking system rather than carrier transit failure.
-- **Financial Exposure**: Over **$37.83 Million USD** in delayed goods, including **$11.48 Million** in corporate accounts.
+- **Financial Exposure**: **$21.07 Million USD** in delayed sales exposure out of **$36.78 Million USD** in total sales, including **$6.38 Million** in corporate accounts.
 - **Predictive ML Accuracy**: Random Forest classifier achieves **84.30% Precision** and **0.7319 ROC-AUC** for pre-dispatch delay risk detection.
 
 ---
