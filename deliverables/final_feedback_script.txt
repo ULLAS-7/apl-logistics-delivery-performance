@@ -1,0 +1,39 @@
+FINAL FEEDBACK SCRIPT
+Internship Experience and Feedback
+Presenter: Ullas, Machine Learning Intern, Unified Mentor
+Runtime: 2:06   Voice: edge-tts en-US-AndrewMultilingualNeural, rate -2%
+
+
+[0:00-0:15] 1. Introduction
+
+0:01  Hi, I'm Ullas. I recently finished a machine learning internship at Unified Mentor.
+0:06  I built two projects, both about how goods get from one place to another. Here's what I made, what went wrong, and what I took from it.
+
+[0:15-0:56] 2. Project 1: APL Logistics (KWE Group)
+
+0:16  The first was for APL Logistics, part of KWE Group. It has 180,519 shipments, and more than half are flagged late.
+0:26  A big part of that was the promise. Every First Class order that wasn't cancelled took two days. The system had promised one.
+0:33  Second Class promised two, and averaged 3.99.
+0:38  I trained a random forest to flag risky orders before they ship. It got 84.3% precision, and a ROC-AUC of 0.7319.
+0:50  Then I put it in a Streamlit dashboard. You change the order, run it, and see whether it should be held.
+
+[0:56-1:15] 3. Project 2: Nassau Candy Distributor
+
+0:57  The second project was for Nassau Candy Distributor. That one's about which factory should ship what.
+1:03  I worked on predicting lead times, and used K-Means to group routes that behave alike.
+1:09  Then I built a simulator, so you can test moving production to another factory before you commit to it.
+
+[1:15-1:42] 4. What went wrong and what I learned
+
+1:16  What taught me the most was checking my own work.
+1:18  My paper said First Class took 2.44 days. The data said exactly two.
+1:24  So I recalculated the figures from the dataset, and fixed the paper, the summary, and the app.
+1:31  Dark mode was another one. The sidebar labels disappeared, and the tables stayed white.
+1:37  It sounds minor. But if someone can't read the screen, the model behind it doesn't help them.
+
+[1:42-2:06] 5. Feedback and thanks
+
+1:42  What I liked about Unified Mentor is that each project started with a business problem.
+1:47  I had to decide what to measure, build something people could use, and then explain it in plain words.
+1:54  The habit I'm keeping is simple. Check every number against the data before it goes in a report.
+2:00  Thanks to the Unified Mentor team, and thanks for watching.
